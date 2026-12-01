@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv/
+venv/
+*.egg-info/
+
+# Dataset cache (persisted uploads — not for version control)
+datapulse-lite/.dataset_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Pytest
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Reports output
+datapulse-lite/reports/*
+!datapulse-lite/reports/.gitkeep
