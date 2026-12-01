@@ -10,7 +10,7 @@
 
 ## Demo Video
 
-> 📹 **YouTube Demo:** `https://youtu.be/e5Haa3slCgQ`
+> 📹 **YouTube Demo:** https://youtu.be/e5Haa3slCgQ
 
 ---
 
