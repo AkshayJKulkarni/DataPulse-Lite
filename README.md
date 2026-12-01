@@ -10,7 +10,7 @@
 
 ## Demo Video
 
-> 📹 **YouTube Demo:** `<!-- ADD YOUTUBE URL HERE BEFORE SUBMISSION -->`
+> 📹 **YouTube Demo:** `https://youtu.be/e5Haa3slCgQ`
 
 ---
 
