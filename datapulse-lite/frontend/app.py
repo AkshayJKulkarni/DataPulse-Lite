@@ -5,13 +5,13 @@ Run with: streamlit run frontend/app.py  (from datapulse-lite/)
 """
 from __future__ import annotations
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import streamlit as st
 import httpx
+import streamlit as st
 
 st.set_page_config(
     page_title="DataPulse Lite",
@@ -19,23 +19,38 @@ st.set_page_config(
     layout="wide",
 )
 
+# ── Resolve API base URL ───────────────────────────────────────────────────
+# Priority: Streamlit secrets → environment variable → localhost fallback
+def _default_api_url() -> str:
+    try:
+        return st.secrets["API_BASE_URL"].rstrip("/")
+    except Exception:
+        pass
+    return os.environ.get("API_BASE_URL", "http://localhost:8000").rstrip("/")
+
+
+# ── Sidebar ────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.title("📊 DataPulse Lite")
     st.caption("Data Quality Assessment & Monitoring")
     st.divider()
 
-    api_base = st.text_input("API Base URL", value="http://localhost:8000")
+    api_base = st.text_input("API Base URL", value=_default_api_url())
     st.session_state["api_base"] = api_base.rstrip("/")
 
-    # Backend health indicator
     try:
-        health = httpx.get(f"{st.session_state['api_base']}/health", timeout=2)
+        health = httpx.get(f"{st.session_state['api_base']}/health", timeout=5)
         if health.status_code == 200:
+            h = health.json()
             st.success("Backend: Online ✅")
+            st.caption(
+                f"Primary loaded: {'✅' if h.get('primary_loaded') else '❌'}  "
+                f"Reference loaded: {'✅' if h.get('reference_loaded') else '❌'}"
+            )
         else:
             st.warning("Backend: Unexpected response ⚠️")
     except Exception:
-        st.error("Backend: Offline ❌  \nStart it with:  \n`uvicorn api.main:app --reload`")
+        st.error("Backend: Offline ❌")
 
     st.divider()
     page = st.radio(
@@ -51,7 +66,7 @@ with st.sidebar:
         ],
     )
 
-# Initialise session state keys
+# ── Session state init ─────────────────────────────────────────────────────
 for key in [
     "primary_meta", "ref_meta", "profile_data", "missing_data",
     "dup_data", "schema_data", "outlier_data", "drift_data",
@@ -60,19 +75,18 @@ for key in [
     if key not in st.session_state:
         st.session_state[key] = None
 
-# Block navigation if backend is offline
+# ── Guard: stop if backend unreachable ────────────────────────────────────
 try:
-    httpx.get(f"{st.session_state['api_base']}/health", timeout=2)
+    httpx.get(f"{st.session_state['api_base']}/health", timeout=5)
 except Exception:
     st.error(
-        "### Backend is not running\n"
-        "Open a terminal, `cd` into `datapulse-lite/`, and run:\n\n"
-        "```\nuvicorn api.main:app --reload\n```\n\n"
-        "Then refresh this page."
+        "### Backend is not reachable\n\n"
+        "**Local:** run `uvicorn api.main:app --reload` from `datapulse-lite/`\n\n"
+        "**Deployed:** check your Render service is running and the API Base URL above is correct."
     )
     st.stop()
 
-# Lazy imports — only after confirming backend is up
+# ── Page routing ───────────────────────────────────────────────────────────
 from frontend.components.drift_view import render_drift
 from frontend.components.outlier_view import render_outliers
 from frontend.components.profile_view import render_profile

@@ -10,6 +10,9 @@ venv/
 # Dataset cache (persisted uploads — not for version control)
 datapulse-lite/.dataset_cache/
 
+# Streamlit secrets (real values set on Streamlit Cloud dashboard)
+datapulse-lite/frontend/.streamlit/secrets.toml
+
 # Coverage
 .coverage
 htmlcov/
